@@ -2,17 +2,17 @@
 
 [![Tests](https://github.com/DaveR0b0t/folder-organizer/actions/workflows/tests.yml/badge.svg)](https://github.com/DaveR0b0t/folder-organizer/actions/workflows/tests.yml)
 
-folder-organizer is a safe and configurable file organizer CLI with dry run mode by default, undo support, and JSON-based rules.
+Folder Organizer sorts files by type from the command line. It previews changes by default and saves a separate undo log for each run.
 
 It helps you organize folders such as Downloads, Desktop, or project directories by file type without moving anything until you explicitly apply the changes.
 
 ## Features
 
 - Dry run by default
-- Undo support through log files
+- Undo the latest run or pick an older run by log
 - Optional recursive mode
 - Custom rules through JSON config files
-- Safe handling of name collisions
+- Numbered filenames when names collide
 - Installable CLI command: `organize`
 
 ## Installation
@@ -34,7 +34,7 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-## Basic Usage
+## Quick Start
 
 ### Dry run
 
@@ -54,23 +54,19 @@ organize ~/Downloads --apply
 organize ~/Downloads --recursive
 ```
 
+This still only previews. Add `--apply` after reviewing the list. Recursive mode skips hidden folders (including `.git` and `.venv`), symlinks, and top-level category folders. Use `organize --help` to see all options. On Windows PowerShell, use a Windows path such as `organize "$HOME\Downloads"`.
+
 ## Undo a Run
 
-When you apply changes, a log file named `organize_log.txt` is created in the target folder.
-
-### Preview undo
+Each apply that moves files saves a separate log in the target folder's hidden `.folder-organizer/` directory and prints its path. Keep that folder if you want to undo later. Runs with nothing to move don't replace your history.
 
 ```bash
-organize --undo ~/Downloads/organize_log.txt
+organize ~/Downloads --undo-latest            # Preview the latest run's undo
+organize ~/Downloads --undo-latest --apply    # Restore the files
+organize --undo "/path/to/a/saved/log.jsonl"  # Preview an older run
 ```
 
-### Undo for real
-
-```bash
-organize --undo ~/Downloads/organize_log.txt --apply
-```
-
-Undo operations run in reverse order and avoid overwriting files.
+To restore an older run after previewing, add `--apply`. Older `organize_log.txt` logs still work with `--undo` when kept in their original target folder. Undo keeps both files if the original name is taken. For new logs, it skips files that are missing or have changed since they were moved. Undo does not remove empty folders and is not a substitute for backups.
 
 ## Custom Rules
 
@@ -109,14 +105,14 @@ Other/no_extension/
 - Files are not moved unless `--apply` is used
 - Dry run is the default behavior
 - Undo logs are only written during apply mode
-- Existing files are never overwritten, numbered suffixes are added instead
+- Existing destinations get numbered alternatives; don't change the folder while a move is running
 
 ## Recommended Workflow
 
 1. Run a dry run
 2. Review the output
 3. Apply changes if the result looks correct
-4. Use the generated log file to undo changes if needed
+4. Preview `--undo-latest` if you want to reverse the run
 
 ## Requirements
 
@@ -138,4 +134,3 @@ DaveR0b0t
 
 Built as a learning project and expanded into a reusable CLI tool.
 
-Last updated to retrigger GitHub Actions.
